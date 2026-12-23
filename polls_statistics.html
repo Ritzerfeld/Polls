@@ -212,6 +212,12 @@
       border-color: #fde68a;
     }
 
+    .status-badge.sig {
+      background: var(--emerald-light);
+      color: var(--emerald);
+      border-color: #a7f3d0;
+    }
+
     /* Presets Grid */
     .poll-grid {
       display: grid;
@@ -395,6 +401,81 @@
     }
 
     .btn-soft:hover { background: #e0e7ff; }
+
+    /* Head-to-head comparison */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr auto 1fr; align-items: end; }
+    }
+
+    .compare-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .compare-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .compare-select {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .compare-select:focus { border-color: var(--indigo); }
+
+    .vs-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      justify-self: center;
+    }
+
+    .compare-result {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .compare-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
 
     /* Main 2-column grid */
     .main-grid {
@@ -736,6 +817,34 @@
       </div>
     </section>
 
+    <!-- 2b. Head-to-head Comparison (2 candidates / parties) -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="t-cmp-title">Comparaison directe (2 candidats / partis)</h2>
+          <p class="card-subtitle" id="t-cmp-sub">Test d'écart entre deux proportions au seuil de confiance sélectionné.</p>
+        </div>
+        <span class="status-badge" id="cmp-badge">—</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-field">
+          <label for="cmp-a" id="t-cmp-a">Candidat / Parti A</label>
+          <select id="cmp-a" class="compare-select"></select>
+        </div>
+        <div class="vs-pill">VS</div>
+        <div class="compare-field">
+          <label for="cmp-b" id="t-cmp-b">Candidat / Parti B</label>
+          <select id="cmp-b" class="compare-select"></select>
+        </div>
+      </div>
+
+      <div class="compare-result">
+        <div id="cmp-verdict"></div>
+        <div class="compare-metrics" id="cmp-metrics"></div>
+      </div>
+    </section>
+
     <!-- 3. Candidates Editor + SVG Forest Plot -->
     <div class="main-grid">
       <section class="card">
@@ -785,6 +894,7 @@
       <div class="method-body">
         <p id="t-method-p1"></p>
         <p id="t-method-p2" style="margin-top: 8px;"></p>
+        <p id="t-method-p3" style="margin-top: 8px;"></p>
       </div>
     </details>
 
@@ -811,6 +921,13 @@
         customSub: 'Saisie manuelle',
         sampleLabel: "Taille de l'échantillon (n)",
         sampleHint: '200 à 10 000 répondants',
+        cmpTitle: 'Comparaison directe (2 candidats / partis)',
+        cmpSub: "Test d'écart entre deux proportions au seuil de confiance sélectionné.",
+        cmpA: 'Candidat / Parti A',
+        cmpB: 'Candidat / Parti B',
+        cmpSame: 'Sélectionne deux candidats ou partis différents.',
+        cmpSig: 'Écart significatif',
+        cmpNotSig: 'Écart non significatif',
         candsTitle: 'Candidats / Partis',
         sumLabel: 'Somme :',
         addCand: '+ Ajouter un candidat',
@@ -829,6 +946,7 @@
         methodTitle: "Comment c'est calculé ?",
         methodP1: '<strong>Formule de Wald (proportion binomiale) :</strong> pour un score <code>p</code> et un échantillon <code>n</code>, la marge d\'erreur vaut <code>z × √(p(1 − p) / n)</code> avec <code>z = 1,645</code> (90 %), <code>1,960</code> (95 %) et <code>2,576</code> (99 %).',
         methodP2: "<strong>Précaution :</strong> ces marges supposent un tirage aléatoire simple. En pratique, la méthode des quotas et les redressements des instituts peuvent légèrement modifier l'incertitude réelle.",
+        methodP3: '<strong>Test d\'écart à 2 candidats :</strong> <code>z_diff = (pA − pB) / √(pA(1 − pA)/n + pB(1 − pB)/n)</code>. L\'écart est jugé significatif si <code>|z_diff| ≥ z</code>.',
         footer: 'Outil interactif autonome • Aucune donnée envoyée vers un serveur'
       },
       en: {
@@ -845,6 +963,13 @@
         customSub: 'Manual entry',
         sampleLabel: 'Sample size (n)',
         sampleHint: '200 to 10,000 respondents',
+        cmpTitle: 'Head-to-head comparison (2 candidates / parties)',
+        cmpSub: 'Difference test between two shares at the selected confidence level.',
+        cmpA: 'Candidate / Party A',
+        cmpB: 'Candidate / Party B',
+        cmpSame: 'Pick two different candidates or parties.',
+        cmpSig: 'Statistically significant',
+        cmpNotSig: 'Not significant',
         candsTitle: 'Candidates / Parties',
         sumLabel: 'Sum:',
         addCand: '+ Add candidate',
@@ -863,6 +988,7 @@
         methodTitle: 'How is this calculated?',
         methodP1: '<strong>Wald formula (binomial proportion):</strong> for a voting share <code>p</code> and sample size <code>n</code>, the margin of error is <code>z × √(p(1 − p) / n)</code> with <code>z = 1.645</code> (90%), <code>1.960</code> (95%), and <code>2.576</code> (99%).',
         methodP2: '<strong>Caveat:</strong> these intervals assume simple random sampling. Quota sampling and post-stratification weighting may slightly affect the true margin of error.',
+        methodP3: '<strong>2-candidate gap test:</strong> <code>z_diff = (pA − pB) / √(pA(1 − pA)/n + pB(1 − pB)/n)</code>. Significant if <code>|z_diff| ≥ z</code>.',
         footer: 'Standalone interactive tool • No data sent to any server'
       }
     };
@@ -912,6 +1038,8 @@
       n: 1001,
       level: 95,
       candidates: [],
+      cmpAId: null,
+      cmpBId: null,
       nextId: 100,
       modified: false
     };
@@ -925,6 +1053,69 @@
       const p = Math.max(0, Math.min(1, pct / 100));
       const me = z * Math.sqrt((p * (1 - p)) / n) * 100;
       return { me, low: Math.max(0, pct - me), high: Math.min(100, pct + me) };
+    }
+
+    function syncCompareSelects() {
+      const selA = document.getElementById('cmp-a');
+      const selB = document.getElementById('cmp-b');
+      if (!state.candidates.length) return;
+
+      if (!state.candidates.some(c => c.id === state.cmpAId)) {
+        state.cmpAId = state.candidates[0].id;
+      }
+      if (!state.candidates.some(c => c.id === state.cmpBId) || state.cmpBId === state.cmpAId) {
+        const fallback = state.candidates.find(c => c.id !== state.cmpAId) || state.candidates[0];
+        state.cmpBId = fallback.id;
+      }
+
+      selA.innerHTML = '';
+      selB.innerHTML = '';
+      state.candidates.forEach(c => {
+        const label = `${c.name || tr('nameless')} (${fmtPct(c.pct, 1)})`;
+        selA.add(new Option(label, String(c.id), false, c.id === state.cmpAId));
+        selB.add(new Option(label, String(c.id), false, c.id === state.cmpBId));
+      });
+    }
+
+    function updateComparison() {
+      const badge = document.getElementById('cmp-badge');
+      const verdict = document.getElementById('cmp-verdict');
+      const metrics = document.getElementById('cmp-metrics');
+
+      const a = state.candidates.find(c => c.id === state.cmpAId);
+      const b = state.candidates.find(c => c.id === state.cmpBId);
+
+      if (!a || !b || a.id === b.id) {
+        badge.className = 'status-badge';
+        badge.textContent = '—';
+        verdict.textContent = tr('cmpSame');
+        metrics.textContent = '';
+        return;
+      }
+
+      const zCrit = Z_MAP[state.level];
+      const pA = Math.max(0, Math.min(1, a.pct / 100));
+      const pB = Math.max(0, Math.min(1, b.pct / 100));
+      const seDiff = Math.sqrt((pA * (1 - pA)) / state.n + (pB * (1 - pB)) / state.n);
+      const diffPts = (pA - pB) * 100;
+      const moeDiffPts = zCrit * seDiff * 100;
+      const zDiff = seDiff > 0 ? (pA - pB) / seDiff : 0;
+      const isSig = Math.abs(zDiff) >= zCrit;
+
+      badge.className = 'status-badge ' + (isSig ? 'sig' : 'warn');
+      badge.textContent = isSig ? tr('cmpSig') : tr('cmpNotSig');
+
+      const nameA = a.name || tr('nameless');
+      const nameB = b.name || tr('nameless');
+      const signDiff = diffPts >= 0 ? '+' : '';
+
+      verdict.innerHTML = state.lang === 'fr'
+        ? `<strong>${nameA}</strong> vs <strong>${nameB}</strong> : écart de <strong>${signDiff}${fmtPct(diffPts, 1)}</strong>`
+        : `<strong>${nameA}</strong> vs <strong>${nameB}</strong>: gap of <strong>${signDiff}${fmtPct(diffPts, 1)}</strong>`;
+
+      const lo = diffPts - moeDiffPts;
+      const hi = diffPts + moeDiffPts;
+      metrics.textContent = `IC ${state.level}% [${lo >= 0 ? '+' : ''}${fmtNum(lo, 1)} ; ${hi >= 0 ? '+' : ''}${fmtNum(hi, 1)}] • |z| = ${fmtNum(Math.abs(zDiff), 2)}`;
     }
 
     function showToast(msg) {
@@ -972,6 +1163,10 @@
       document.getElementById('t-custom-sub').textContent = tr('customSub');
       document.getElementById('t-sample-label').textContent = tr('sampleLabel');
       document.getElementById('t-sample-hint').textContent = tr('sampleHint');
+      document.getElementById('t-cmp-title').textContent = tr('cmpTitle');
+      document.getElementById('t-cmp-sub').textContent = tr('cmpSub');
+      document.getElementById('t-cmp-a').textContent = tr('cmpA');
+      document.getElementById('t-cmp-b').textContent = tr('cmpB');
       document.getElementById('t-cands-title').textContent = tr('candsTitle');
       document.getElementById('add-candidate-btn').textContent = tr('addCand');
       document.getElementById('sum-warning').textContent = tr('sumWarn');
@@ -985,9 +1180,11 @@
       document.getElementById('t-method-title').textContent = tr('methodTitle');
       document.getElementById('t-method-p1').innerHTML = tr('methodP1');
       document.getElementById('t-method-p2').textContent = tr('methodP2');
+      document.getElementById('t-method-p3').innerHTML = tr('methodP3');
       document.getElementById('t-footer').textContent = tr('footer');
 
       document.querySelectorAll('.cand-name-input').forEach(el => { el.placeholder = tr('namePlaceholder'); });
+      syncCompareSelects();
       updateBadge();
       updateVisuals();
     }
@@ -1010,9 +1207,12 @@
       } else if (state.candidates.length === 0) {
         state.candidates = [{ id: 1, name: 'Candidate A', pct: 30 }, { id: 2, name: 'Candidate B', pct: 22 }];
       }
+      state.cmpAId = state.candidates[0]?.id ?? null;
+      state.cmpBId = state.candidates[1]?.id ?? state.candidates[0]?.id ?? null;
       document.getElementById('sample-range').value = Math.max(200, Math.min(10000, state.n));
       document.getElementById('sample-input').value = state.n;
       renderCandidates();
+      syncCompareSelects();
       updateBadge();
       updateVisuals();
     }
@@ -1032,6 +1232,7 @@
         nameIn.addEventListener('input', e => {
           cand.name = e.target.value;
           state.modified = true;
+          syncCompareSelects();
           updateBadge();
           updateVisuals();
         });
@@ -1047,6 +1248,7 @@
           const val = parseFloat(e.target.value);
           cand.pct = isNaN(val) ? 0 : Math.max(0, Math.min(100, val));
           state.modified = true;
+          syncCompareSelects();
           updateBadge();
           updateVisuals();
         });
@@ -1065,6 +1267,7 @@
           state.candidates = state.candidates.filter(c => c.id !== cand.id);
           state.modified = true;
           renderCandidates();
+          syncCompareSelects();
           updateBadge();
           updateVisuals();
         });
@@ -1080,6 +1283,8 @@
       sumBadge.textContent = tr('sumLabel') + ' ' + fmtPct(sum, 1);
       sumBadge.className = 'status-badge' + (sum > 100.01 ? ' warn' : '');
       document.getElementById('sum-warning').classList.toggle('show', sum > 100.01);
+
+      updateComparison();
 
       const z = Z_MAP[state.level];
       const svg = document.getElementById('forest-svg');
@@ -1187,6 +1392,15 @@
         updateVisuals();
       }));
 
+      document.getElementById('cmp-a').addEventListener('change', e => {
+        state.cmpAId = parseInt(e.target.value, 10);
+        updateComparison();
+      });
+      document.getElementById('cmp-b').addEventListener('change', e => {
+        state.cmpBId = parseInt(e.target.value, 10);
+        updateComparison();
+      });
+
       const sr = document.getElementById('sample-range');
       const si = document.getElementById('sample-input');
       sr.addEventListener('input', e => {
@@ -1206,7 +1420,7 @@
       document.getElementById('add-candidate-btn').addEventListener('click', () => {
         state.candidates.push({ id: state.nextId++, name: tr('newCandDefault'), pct: 5 });
         state.modified = true;
-        renderCandidates(); updateBadge(); updateVisuals();
+        renderCandidates(); syncCompareSelects(); updateBadge(); updateVisuals();
       });
       document.getElementById('copy-btn').addEventListener('click', copySummary);
 
