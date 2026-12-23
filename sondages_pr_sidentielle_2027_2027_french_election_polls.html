@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sondages Présidentielle 2027 — Intervalles de Confiance</title>
+  <style>
+    /* =========================================================================
+       THEME VARIABLES & RESET (100% inline CSS, zero external dependencies)
+       ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-soft: #475569;
+      --text-muted: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --indigo-light: #eef2ff;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --rose: #e11d48;
+      --rose-light: #fff1f2;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* =========================================================================
+       HEADER & LANGUAGE TOGGLE
+       ========================================================================= */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--indigo), var(--emerald));
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-offline {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-light);
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(79, 70, 229, 0.35);
+    }
+
+    /* =========================================================================
+       LAYOUT & CARDS
+       ========================================================================= */
+    main {
+      flex: 1;
+      padding: 20px 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      border: 1px solid #c7d2fe;
+    }
+
+    .status-badge.warn {
+      background: var(--amber-light);
+      color: var(--amber);
+      border-color: #fde68a;
+    }
+
+    /* Presets Grid */
+    .poll-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .poll-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 960px) {
+      .poll-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .poll-tab {
+      appearance: none;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .poll-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--bg);
+    }
+
+    .poll-tab.active {
+      border-color: var(--indigo);
+      background: var(--indigo-light);
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.12);
+    }
+
+    .poll-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .poll-tab-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .poll-tab-tag {
+      font-size: 10px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--text-soft);
+    }
+
+    .poll-tab-date {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Controls Bar */
+    .controls-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .controls-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .sample-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sample-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sample-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--indigo);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .num-input {
+      width: 96px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--indigo);
+      text-align: right;
+      background: var(--surface);
+      outline: none;
+    }
+
+    .level-toggles {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .level-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .level-btn.active {
+      background: var(--surface);
+      color: var(--indigo);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .btn-soft {
+      appearance: none;
+      border: none;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-soft:hover { background: #e0e7ff; }
+
+    /* Main 2-column grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .main-grid { grid-template-columns: 350px 1fr; }
+    }
+
+    .cand-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .cand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cand-name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+
+    .pct-wrap {
+      position: relative;
+      width: 76px;
+      flex-shrink: 0;
+    }
+
+    .cand-pct-input {
+      width: 100%;
+      padding: 8px 20px 8px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      text-align: right;
+      outline: none;
+    }
+
+    .pct-unit {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .btn-del {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del:hover:not(:disabled) {
+      background: var(--rose-light);
+      color: var(--rose);
+    }
+
+    .btn-add {
+      appearance: none;
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-light);
+    }
+
+    .warn-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--amber-light);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 11.5px;
+      display: none;
+    }
+    .warn-box.show { display: block; }
+
+    /* SVG Forest Plot & Summary Table */
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .table-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    th {
+      padding: 8px 6px;
+      border-bottom: 1.5px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    th.num, td.num { text-align: right; }
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--surface-alt);
+      white-space: nowrap;
+    }
+
+    td.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
+
+    /* Explanation Box */
+    details.method-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    details.method-box summary {
+      padding: 14px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.method-box summary::-webkit-details-marker { display: none; }
+    details.method-box summary::after { content: "▼"; font-size: 10px; color: var(--text-muted); }
+    details.method-box[open] summary::after { content: "▲"; }
+
+    .method-body {
+      padding: 12px 18px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-soft);
+      line-height: 1.65;
+    }
+
+    .method-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--indigo-light);
+      color: var(--indigo-dark);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    #forest-tooltip {
+      position: fixed;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11.5px;
+      line-height: 1.5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      max-width: 270px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+
+    footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">±</div>
+        <div>
+          <h1 id="t-app-title">Sondages Présidentielle 2027</h1>
+          <p id="t-app-subtitle">Intervalles de confiance à 90 %, 95 % et 99 % • Forest Plot interactif</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="badge-offline" id="t-offline-badge">100 % autonome</span>
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Poll Presets -->
+    <section class="card">
+      <div class="card-header" style="margin-bottom: 4px;">
+        <div>
+          <h2 class="card-title" id="t-sec1-title">1. Scénario de sondage (1er tour)</h2>
+          <p class="card-subtitle" id="t-sec1-sub">Choisissez un institut ou modifiez librement les scores.</p>
+        </div>
+        <span class="status-badge" id="poll-mode-badge">Données chargées</span>
+      </div>
+
+      <div class="poll-grid" id="poll-buttons">
+        <button type="button" data-poll="opinionway" class="poll-tab">
+          <div class="poll-tab-top">
+            <span class="poll-tab-name">OpinionWay</span>
+            <span class="poll-tab-tag">n=1 001</span>
+          </div>
+          <p class="poll-tab-date" id="t-date-opinionway">Déc. 2026</p>
+        </button>
+
+        <button type="button" data-poll="ifop" class="poll-tab">
+          <div class="poll-tab-top">
+            <span class="poll-tab-name">Ifop</span>
+            <span class="poll-tab-tag">n=1 884</span>
+          </div>
+          <p class="poll-tab-date" id="t-date-ifop">Déc. 2026</p>
+        </button>
+
+        <button type="button" data-poll="harris" class="poll-tab">
+          <div class="poll-tab-top">
+            <span class="poll-tab-name">Toluna Harris</span>
+            <span class="poll-tab-tag">n=2 103</span>
+          </div>
+          <p class="poll-tab-date" id="t-date-harris">Déc. 2026</p>
+        </button>
+
+        <button type="button" data-poll="custom" class="poll-tab">
+          <div class="poll-tab-top">
+            <span class="poll-tab-name" id="t-custom-name">Édition libre</span>
+            <span class="poll-tab-tag" id="t-custom-tag">Perso</span>
+          </div>
+          <p class="poll-tab-date" id="t-custom-sub">Saisie manuelle</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Sample Size & Confidence Level -->
+    <section class="card">
+      <div class="controls-row">
+        <div class="sample-area">
+          <div class="sample-label-row">
+            <label for="sample-range" id="t-sample-label">Taille de l'échantillon (n)</label>
+            <span style="font-size: 11.5px; color: var(--text-muted);" id="t-sample-hint">200 à 10 000 répondants</span>
+          </div>
+          <input type="range" id="sample-range" min="200" max="10000" step="50" value="1001">
+        </div>
+
+        <div class="sample-controls">
+          <input type="number" id="sample-input" class="num-input" min="50" max="100000" step="50" value="1001" aria-label="Sample size n">
+          <div class="level-toggles" role="group" aria-label="Confidence level">
+            <button type="button" class="level-btn" data-level="90">90 %</button>
+            <button type="button" class="level-btn active" data-level="95">95 %</button>
+            <button type="button" class="level-btn" data-level="99">99 %</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Candidates Editor + SVG Forest Plot -->
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-header" style="border-bottom: 1px solid var(--surface-alt); padding-bottom: 10px; margin-bottom: 0;">
+          <h2 class="card-title" id="t-cands-title">Candidats / Partis</h2>
+          <span class="status-badge" id="sum-badge">Somme : 0,0 %</span>
+        </div>
+
+        <div id="candidates-list" class="cand-list"></div>
+
+        <button type="button" class="btn-add" id="add-candidate-btn">+ Ajouter un candidat</button>
+        <p class="warn-box" id="sum-warning"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="t-plot-title">Forest Plot — Intervalles de confiance</h2>
+            <p class="card-subtitle" id="t-plot-sub">Survolez une ligne pour voir les bornes exactes.</p>
+          </div>
+          <button type="button" class="btn-soft" id="copy-btn">Copier le verdict</button>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="forest-svg" role="img" aria-label="Forest Plot"></svg>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="t-th-cand">Candidat</th>
+                <th class="num" id="t-th-score">Score</th>
+                <th class="num" id="t-th-me">Marge (±)</th>
+                <th class="num" id="t-th-ci">Intervalle de confiance</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. Methodology -->
+    <details class="method-box">
+      <summary id="t-method-title">Comment c'est calculé ?</summary>
+      <div class="method-body">
+        <p id="t-method-p1"></p>
+        <p id="t-method-p2" style="margin-top: 8px;"></p>
+      </div>
+    </details>
+
+  </main>
+
+  <footer id="t-footer">Outil interactif autonome • Aucune donnée envoyée vers un serveur</footer>
+
+  <div id="forest-tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const I18N = {
+      fr: {
+        pageTitle: 'Sondages Présidentielle 2027 — Intervalles de Confiance',
+        appTitle: 'Sondages Présidentielle 2027',
+        appSubtitle: 'Intervalles de confiance à 90 %, 95 % et 99 % • Forest Plot interactif',
+        offlineBadge: '100 % autonome',
+        sec1Title: '1. Scénario de sondage (1er tour)',
+        sec1Sub: 'Choisissez un institut ou modifiez librement les scores.',
+        badgeLoaded: 'Données chargées',
+        badgeModified: 'Simulation modifiée',
+        customName: 'Édition libre',
+        customTag: 'Perso',
+        customSub: 'Saisie manuelle',
+        sampleLabel: "Taille de l'échantillon (n)",
+        sampleHint: '200 à 10 000 répondants',
+        candsTitle: 'Candidats / Partis',
+        sumLabel: 'Somme :',
+        addCand: '+ Ajouter un candidat',
+        newCandDefault: 'Nouveau candidat',
+        nameless: 'Sans nom',
+        namePlaceholder: 'Nom du candidat',
+        sumWarn: 'Attention : la somme des scores dépasse 100 %. Ajustez les valeurs pour conserver un sondage cohérent.',
+        plotTitle: 'Forest Plot — Intervalles de confiance',
+        plotSub: 'Survolez une ligne pour voir les bornes exactes.',
+        copyBtn: 'Copier le verdict',
+        copiedMsg: 'Résumé copié dans le presse-papiers',
+        thCand: 'Candidat',
+        thScore: 'Score',
+        thMe: 'Marge (±)',
+        thCi: 'Intervalle',
+        methodTitle: "Comment c'est calculé ?",
+        methodP1: '<strong>Formule de Wald (proportion binomiale) :</strong> pour un score <code>p</code> et un échantillon <code>n</code>, la marge d\'erreur vaut <code>z × √(p(1 − p) / n)</code> avec <code>z = 1,645</code> (90 %), <code>1,960</code> (95 %) et <code>2,576</code> (99 %).',
+        methodP2: "<strong>Précaution :</strong> ces marges supposent un tirage aléatoire simple. En pratique, la méthode des quotas et les redressements des instituts peuvent légèrement modifier l'incertitude réelle.",
+        footer: 'Outil interactif autonome • Aucune donnée envoyée vers un serveur'
+      },
+      en: {
+        pageTitle: '2027 French Presidential Polls — Confidence Intervals',
+        appTitle: '2027 French Presidential Polls',
+        appSubtitle: '90%, 95% and 99% confidence intervals • Interactive Forest Plot',
+        offlineBadge: '100% standalone',
+        sec1Title: '1. Poll scenario (1st round)',
+        sec1Sub: 'Pick an institute preset or edit candidate shares freely.',
+        badgeLoaded: 'Loaded data',
+        badgeModified: 'Modified simulation',
+        customName: 'Free edit',
+        customTag: 'Custom',
+        customSub: 'Manual entry',
+        sampleLabel: 'Sample size (n)',
+        sampleHint: '200 to 10,000 respondents',
+        candsTitle: 'Candidates / Parties',
+        sumLabel: 'Sum:',
+        addCand: '+ Add candidate',
+        newCandDefault: 'New candidate',
+        nameless: 'Unnamed',
+        namePlaceholder: 'Candidate name',
+        sumWarn: 'Warning: candidate shares exceed 100%. Adjust values to keep the poll consistent.',
+        plotTitle: 'Forest Plot — Confidence Intervals',
+        plotSub: 'Hover over a row to inspect exact bounds.',
+        copyBtn: 'Copy verdict',
+        copiedMsg: 'Summary copied to clipboard',
+        thCand: 'Candidate',
+        thScore: 'Share',
+        thMe: 'Margin (±)',
+        thCi: 'Interval',
+        methodTitle: 'How is this calculated?',
+        methodP1: '<strong>Wald formula (binomial proportion):</strong> for a voting share <code>p</code> and sample size <code>n</code>, the margin of error is <code>z × √(p(1 − p) / n)</code> with <code>z = 1.645</code> (90%), <code>1.960</code> (95%), and <code>2.576</code> (99%).',
+        methodP2: '<strong>Caveat:</strong> these intervals assume simple random sampling. Quota sampling and post-stratification weighting may slightly affect the true margin of error.',
+        footer: 'Standalone interactive tool • No data sent to any server'
+      }
+    };
+
+    const Z_MAP = { 90: 1.645, 95: 1.96, 99: 2.576 };
+
+    const POLLS = {
+      opinionway: {
+        n: 1001,
+        candidates: [
+          { id: 1, name: 'Marine Le Pen (RN)', pct: 32 },
+          { id: 2, name: 'Jean-Luc Mélenchon (LFI)', pct: 19 },
+          { id: 3, name: 'David Lisnard (NE)', pct: 18 },
+          { id: 4, name: 'Raphaël Glucksmann (PP)', pct: 12 },
+          { id: 5, name: 'Édouard Philippe (Horizons)', pct: 7 },
+          { id: 6, name: 'Bruno Retailleau (LR)', pct: 3 }
+        ]
+      },
+      ifop: {
+        n: 1884,
+        candidates: [
+          { id: 1, name: 'Marine Le Pen (RN)', pct: 31 },
+          { id: 2, name: 'Jean-Luc Mélenchon (LFI)', pct: 18 },
+          { id: 3, name: 'David Lisnard (NE)', pct: 17 },
+          { id: 4, name: 'Raphaël Glucksmann (PP)', pct: 10 },
+          { id: 5, name: 'Édouard Philippe (Horizons)', pct: 7 },
+          { id: 6, name: 'Gabriel Attal (RE)', pct: 3 }
+        ]
+      },
+      harris: {
+        n: 2103,
+        candidates: [
+          { id: 1, name: 'Marine Le Pen (RN)', pct: 31 },
+          { id: 2, name: 'Jean-Luc Mélenchon (LFI)', pct: 17 },
+          { id: 3, name: 'David Lisnard (NE)', pct: 16 },
+          { id: 4, name: 'Raphaël Glucksmann (PP)', pct: 9 },
+          { id: 5, name: 'Édouard Philippe (Horizons)', pct: 6 },
+          { id: 6, name: 'Gabriel Attal (RE)', pct: 5 },
+          { id: 7, name: 'Bruno Retailleau (LR)', pct: 4 }
+        ]
+      }
+    };
+
+    const state = {
+      lang: 'fr',
+      pollKey: 'opinionway',
+      n: 1001,
+      level: 95,
+      candidates: [],
+      nextId: 100,
+      modified: false
+    };
+
+    function tr(key) { return I18N[state.lang][key]; }
+    function loc() { return state.lang === 'fr' ? 'fr-FR' : 'en-US'; }
+    function fmtNum(v, d = 1) { return new Intl.NumberFormat(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); }
+    function fmtPct(v, d = 1) { return fmtNum(v, d) + (state.lang === 'fr' ? ' %' : '%'); }
+
+    function calcCI(pct, n, z) {
+      const p = Math.max(0, Math.min(1, pct / 100));
+      const me = z * Math.sqrt((p * (1 - p)) / n) * 100;
+      return { me, low: Math.max(0, pct - me), high: Math.min(100, pct + me) };
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copySummary() {
+      const z = Z_MAP[state.level];
+      const header = state.lang === 'fr'
+        ? `Sondage 2027 (n = ${state.n}, IC ${state.level} %) :`
+        : `2027 Poll (n = ${state.n}, ${state.level}% CI):`;
+      const lines = state.candidates.map(c => {
+        const ci = calcCI(c.pct, state.n, z);
+        return `- ${c.name || tr('nameless')}: ${fmtPct(c.pct, 1)} [±${fmtPct(ci.me, 1)} -> ${fmtPct(ci.low, 1)} ; ${fmtPct(ci.high, 1)}]`;
+      });
+      const text = [header, ...lines].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(tr('copiedMsg'));
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.title = tr('pageTitle');
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+
+      document.getElementById('t-app-title').textContent = tr('appTitle');
+      document.getElementById('t-app-subtitle').textContent = tr('appSubtitle');
+      document.getElementById('t-offline-badge').textContent = tr('offlineBadge');
+      document.getElementById('t-sec1-title').textContent = tr('sec1Title');
+      document.getElementById('t-sec1-sub').textContent = tr('sec1Sub');
+      document.getElementById('t-custom-name').textContent = tr('customName');
+      document.getElementById('t-custom-tag').textContent = tr('customTag');
+      document.getElementById('t-custom-sub').textContent = tr('customSub');
+      document.getElementById('t-sample-label').textContent = tr('sampleLabel');
+      document.getElementById('t-sample-hint').textContent = tr('sampleHint');
+      document.getElementById('t-cands-title').textContent = tr('candsTitle');
+      document.getElementById('add-candidate-btn').textContent = tr('addCand');
+      document.getElementById('sum-warning').textContent = tr('sumWarn');
+      document.getElementById('t-plot-title').textContent = tr('plotTitle');
+      document.getElementById('t-plot-sub').textContent = tr('plotSub');
+      document.getElementById('copy-btn').textContent = tr('copyBtn');
+      document.getElementById('t-th-cand').textContent = tr('thCand');
+      document.getElementById('t-th-score').textContent = tr('thScore');
+      document.getElementById('t-th-me').textContent = tr('thMe');
+      document.getElementById('t-th-ci').textContent = tr('thCi');
+      document.getElementById('t-method-title').textContent = tr('methodTitle');
+      document.getElementById('t-method-p1').innerHTML = tr('methodP1');
+      document.getElementById('t-method-p2').textContent = tr('methodP2');
+      document.getElementById('t-footer').textContent = tr('footer');
+
+      document.querySelectorAll('.cand-name-input').forEach(el => { el.placeholder = tr('namePlaceholder'); });
+      updateBadge();
+      updateVisuals();
+    }
+
+    function updateBadge() {
+      const b = document.getElementById('poll-mode-badge');
+      b.textContent = state.modified ? tr('badgeModified') : tr('badgeLoaded');
+      b.className = 'status-badge' + (state.modified ? ' warn' : '');
+      document.querySelectorAll('.poll-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.poll === state.pollKey));
+    }
+
+    function loadPoll(key) {
+      state.pollKey = key;
+      state.modified = false;
+      if (key !== 'custom') {
+        const src = POLLS[key];
+        state.n = src.n;
+        state.candidates = src.candidates.map(c => ({ id: c.id, name: c.name, pct: c.pct }));
+        state.nextId = Math.max(...state.candidates.map(c => c.id), 1) + 1;
+      } else if (state.candidates.length === 0) {
+        state.candidates = [{ id: 1, name: 'Candidate A', pct: 30 }, { id: 2, name: 'Candidate B', pct: 22 }];
+      }
+      document.getElementById('sample-range').value = Math.max(200, Math.min(10000, state.n));
+      document.getElementById('sample-input').value = state.n;
+      renderCandidates();
+      updateBadge();
+      updateVisuals();
+    }
+
+    function renderCandidates() {
+      const list = document.getElementById('candidates-list');
+      list.innerHTML = '';
+      state.candidates.forEach(cand => {
+        const row = document.createElement('div');
+        row.className = 'cand-row';
+
+        const nameIn = document.createElement('input');
+        nameIn.type = 'text';
+        nameIn.value = cand.name;
+        nameIn.placeholder = tr('namePlaceholder');
+        nameIn.className = 'cand-name-input';
+        nameIn.addEventListener('input', e => {
+          cand.name = e.target.value;
+          state.modified = true;
+          updateBadge();
+          updateVisuals();
+        });
+
+        const pctWrap = document.createElement('div');
+        pctWrap.className = 'pct-wrap';
+        const pctIn = document.createElement('input');
+        pctIn.type = 'number';
+        pctIn.min = '0'; pctIn.max = '100'; pctIn.step = '0.5';
+        pctIn.value = cand.pct;
+        pctIn.className = 'cand-pct-input';
+        pctIn.addEventListener('input', e => {
+          const val = parseFloat(e.target.value);
+          cand.pct = isNaN(val) ? 0 : Math.max(0, Math.min(100, val));
+          state.modified = true;
+          updateBadge();
+          updateVisuals();
+        });
+        const unit = document.createElement('span');
+        unit.className = 'pct-unit';
+        unit.textContent = '%';
+        pctWrap.append(pctIn, unit);
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-del';
+        del.textContent = '×';
+        del.disabled = state.candidates.length <= 2;
+        del.addEventListener('click', () => {
+          if (state.candidates.length <= 2) return;
+          state.candidates = state.candidates.filter(c => c.id !== cand.id);
+          state.modified = true;
+          renderCandidates();
+          updateBadge();
+          updateVisuals();
+        });
+
+        row.append(nameIn, pctWrap, del);
+        list.appendChild(row);
+      });
+    }
+
+    function updateVisuals() {
+      const sum = state.candidates.reduce((a, c) => a + c.pct, 0);
+      const sumBadge = document.getElementById('sum-badge');
+      sumBadge.textContent = tr('sumLabel') + ' ' + fmtPct(sum, 1);
+      sumBadge.className = 'status-badge' + (sum > 100.01 ? ' warn' : '');
+      document.getElementById('sum-warning').classList.toggle('show', sum > 100.01);
+
+      const z = Z_MAP[state.level];
+      const svg = document.getElementById('forest-svg');
+      const tip = document.getElementById('forest-tooltip');
+      const ns = 'http://www.w3.org/2000/svg';
+
+      let maxHigh = 35;
+      state.candidates.forEach(c => {
+        const ci = calcCI(c.pct, state.n, z);
+        if (ci.high > maxHigh) maxHigh = ci.high;
+      });
+      const xMax = Math.min(100, Math.ceil((maxHigh + 4) / 5) * 5);
+
+      const W = 700, rowH = 48, padL = 175, padR = 26, padT = 16, padB = 32;
+      const pW = W - padL - padR;
+      const H = padT + state.candidates.length * rowH + padB;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = '';
+
+      const xPos = v => padL + (v / xMax) * pW;
+      const step = xMax <= 60 ? 5 : 10;
+      for (let v = 0; v <= xMax; v += step) {
+        const x = xPos(v);
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', x); line.setAttribute('x2', x);
+        line.setAttribute('y1', padT - 4); line.setAttribute('y2', H - padB);
+        line.setAttribute('stroke', v === 0 ? '#cbd5e1' : '#e2e8f0');
+        if (v !== 0) line.setAttribute('stroke-dasharray', '3,3');
+        svg.appendChild(line);
+
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', x); txt.setAttribute('y', H - padB + 18);
+        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#64748b');
+        txt.setAttribute('font-size', '11');
+        txt.textContent = v + (state.lang === 'fr' ? ' %' : '%');
+        svg.appendChild(txt);
+      }
+
+      const tbody = document.getElementById('summary-tbody');
+      tbody.innerHTML = '';
+
+      state.candidates.forEach((cand, idx) => {
+        const cy = padT + idx * rowH + rowH / 2;
+        const ci = calcCI(cand.pct, state.n, z);
+        const label = cand.name || tr('nameless');
+
+        const g = document.createElementNS(ns, 'g');
+        g.style.cursor = 'pointer';
+
+        const nameEl = document.createElementNS(ns, 'text');
+        nameEl.setAttribute('x', padL - 12); nameEl.setAttribute('y', cy - 2);
+        nameEl.setAttribute('text-anchor', 'end'); nameEl.setAttribute('fill', '#0f172a');
+        nameEl.setAttribute('font-size', '12'); nameEl.setAttribute('font-weight', '600');
+        nameEl.textContent = label.length > 23 ? label.slice(0, 22) + '…' : label;
+        g.appendChild(nameEl);
+
+        const scEl = document.createElementNS(ns, 'text');
+        scEl.setAttribute('x', padL - 12); scEl.setAttribute('y', cy + 13);
+        scEl.setAttribute('text-anchor', 'end'); scEl.setAttribute('fill', '#64748b');
+        scEl.setAttribute('font-size', '11');
+        scEl.textContent = fmtPct(cand.pct, 1);
+        g.appendChild(scEl);
+
+        const x1 = xPos(ci.low), x2 = xPos(ci.high);
+        const bar = document.createElementNS(ns, 'rect');
+        bar.setAttribute('x', x1); bar.setAttribute('y', cy - 4);
+        bar.setAttribute('width', Math.max(2, x2 - x1)); bar.setAttribute('height', 8);
+        bar.setAttribute('rx', '4'); bar.setAttribute('fill', '#4f46e5');
+        g.appendChild(bar);
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', xPos(cand.pct)); dot.setAttribute('cy', cy);
+        dot.setAttribute('r', '5'); dot.setAttribute('fill', '#fff');
+        dot.setAttribute('stroke', '#1e1b4b'); dot.setAttribute('stroke-width', '2.5');
+        g.appendChild(dot);
+
+        g.addEventListener('mouseenter', () => {
+          tip.innerHTML = `<strong>${label}</strong><br>${fmtPct(cand.pct, 1)} ± ${fmtPct(ci.me, 1)}<br>[${fmtPct(ci.low, 1)} ; ${fmtPct(ci.high, 1)}]`;
+          tip.style.opacity = '1';
+        });
+        g.addEventListener('mousemove', e => {
+          tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 12) + 'px';
+          tip.style.top = Math.min(window.innerHeight - 90, e.clientY + 12) + 'px';
+        });
+        g.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+
+        svg.appendChild(g);
+
+        const row = document.createElement('tr');
+        row.innerHTML =
+          `<td style="font-weight:600;color:#0f172a;">${label}</td>` +
+          `<td class="num" style="font-weight:700;">${fmtPct(cand.pct, 1)}</td>` +
+          `<td class="num mono">±${fmtPct(ci.me, 1)}</td>` +
+          `<td class="num mono">[${fmtPct(ci.low, 1)} ; ${fmtPct(ci.high, 1)}]</td>`;
+        tbody.appendChild(row);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
+      document.querySelectorAll('.poll-tab').forEach(b => b.addEventListener('click', () => loadPoll(b.dataset.poll)));
+      document.querySelectorAll('.level-btn').forEach(b => b.addEventListener('click', () => {
+        state.level = parseInt(b.dataset.level, 10);
+        document.querySelectorAll('.level-btn').forEach(x => x.classList.toggle('active', x === b));
+        updateVisuals();
+      }));
+
+      const sr = document.getElementById('sample-range');
+      const si = document.getElementById('sample-input');
+      sr.addEventListener('input', e => {
+        state.n = Math.max(50, parseInt(e.target.value, 10) || 1000);
+        si.value = state.n;
+        state.modified = true; updateBadge(); updateVisuals();
+      });
+      si.addEventListener('input', e => {
+        const v = parseInt(e.target.value, 10);
+        if (!isNaN(v) && v >= 50) {
+          state.n = Math.min(100000, v);
+          sr.value = Math.max(200, Math.min(10000, state.n));
+          state.modified = true; updateBadge(); updateVisuals();
+        }
+      });
+
+      document.getElementById('add-candidate-btn').addEventListener('click', () => {
+        state.candidates.push({ id: state.nextId++, name: tr('newCandDefault'), pct: 5 });
+        state.modified = true;
+        renderCandidates(); updateBadge(); updateVisuals();
+      });
+      document.getElementById('copy-btn').addEventListener('click', copySummary);
+
+      loadPoll('opinionway');
+      applyLanguage('fr');
+    });
+  </script>
+</body>
+</html>
