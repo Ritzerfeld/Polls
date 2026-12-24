@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sondages Belgique 2026 — Intervalles de Confiance</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-soft: #475569;
+      --text-muted: #64748b;
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --indigo-light: #eef2ff;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --rose: #e11d48;
+      --rose-light: #fff1f2;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #111827, #d97706, #dc2626);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-offline {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-light);
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(79, 70, 229, 0.35);
+    }
+
+    main {
+      flex: 1;
+      padding: 20px 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      border: 1px solid #c7d2fe;
+    }
+
+    .status-badge.warn {
+      background: var(--amber-light);
+      color: var(--amber);
+      border-color: #fde68a;
+    }
+
+    .status-badge.sig {
+      background: var(--emerald-light);
+      color: var(--emerald);
+      border-color: #a7f3d0;
+    }
+
+    .poll-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .poll-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 960px) {
+      .poll-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .poll-tab {
+      appearance: none;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .poll-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--bg);
+    }
+
+    .poll-tab.active {
+      border-color: var(--indigo);
+      background: var(--indigo-light);
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.12);
+    }
+
+    .poll-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .poll-tab-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .poll-tab-tag {
+      font-size: 10px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--text-soft);
+    }
+
+    .poll-tab-date {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .controls-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .sample-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sample-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sample-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--indigo);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .num-input {
+      width: 96px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--indigo);
+      text-align: right;
+      background: var(--surface);
+      outline: none;
+    }
+
+    .level-toggles {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .level-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .level-btn.active {
+      background: var(--surface);
+      color: var(--indigo);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .btn-soft {
+      appearance: none;
+      border: none;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-soft:hover { background: #e0e7ff; }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr auto 1fr; align-items: end; }
+    }
+
+    .compare-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .compare-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .compare-select {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .compare-select:focus { border-color: var(--indigo); }
+
+    .vs-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      justify-self: center;
+    }
+
+    .compare-result {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .compare-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .main-grid { grid-template-columns: 350px 1fr; }
+    }
+
+    .cand-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .cand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cand-name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+
+    .pct-wrap {
+      position: relative;
+      width: 76px;
+      flex-shrink: 0;
+    }
+
+    .cand-pct-input {
+      width: 100%;
+      padding: 8px 20px 8px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      text-align: right;
+      outline: none;
+    }
+
+    .pct-unit {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .btn-del {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del:hover:not(:disabled) {
+      background: var(--rose-light);
+      color: var(--rose);
+    }
+
+    .btn-add {
+      appearance: none;
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-light);
+    }
+
+    .warn-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--amber-light);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 11.5px;
+      display: none;
+    }
+    .warn-box.show { display: block; }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .table-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    th {
+      padding: 8px 6px;
+      border-bottom: 1.5px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    th.num, td.num { text-align: right; }
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--surface-alt);
+      white-space: nowrap;
+    }
+
+    td.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
+
+    details.method-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    details.method-box summary {
+      padding: 14px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.method-box summary::-webkit-details-marker { display: none; }
+    details.method-box summary::after { content: "▼"; font-size: 10px; color: var(--text-muted); }
+    details.method-box[open] summary::after { content: "▲"; }
+
+    .method-body {
+      padding: 12px 18px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-soft);
+      line-height: 1.65;
+    }
+
+    .method-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--indigo-light);
+      color: var(--indigo-dark);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    #forest-tooltip {
+      position: fixed;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11.5px;
+      line-height: 1.5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      max-width: 270px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+
+    footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">BE</div>
+        <div>
+          <h1 id="t-app-title">Sondages Belgique 2026 — Élections anticipées</h1>
+          <p id="t-app-subtitle">Intervalles de confiance à 90 %, 95 % et 99 % • Grand Baromètre Ipsos (12–16 déc. 2026)</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="badge-offline" id="t-offline-badge">100 % autonome</span>
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Region / Poll Presets -->
+    <section class="card">
+      <div class="card-header" style="margin-bottom: 4px;">
+        <div>
+          <h2 class="card-title" id="t-sec1-title">1. Région (Grand Baromètre Ipsos — 12–16 déc. 2026)</h2>
+          <p class="card-subtitle" id="t-sec1-sub">Choisissez une région ou passez en édition libre. Source : Ipsos (Le Soir / RTL / HLN / VTM).</p>
+        </div>
+        <span class="status-badge" id="poll-mode-badge">Données chargées</span>
+      </div>
+
+      <div class="poll-grid" id="poll-buttons">
+        <button type="button" data-poll="wallonie" class="poll-tab">
+          <div class="poll-tab-top">
+            <span class="poll-tab-name" id="t-reg-wal">Wallonie</span>
+            <span class="poll-tab-tag">n=1 002</span>
+          </div>
+          <p class="poll-tab-date" id="t-date-wal">Ipsos • Déc. 2026</p>
+        </button>
+
+        <button type="button" data-poll="flandre" class="poll-tab">
+          <div class="poll-tab-top">
+            <span class="poll-tab-name" id="t-reg-fla">Flandre</span>
+            <span class="poll-tab-tag">n=1 000</span>
+          </div>
+          <p class="poll-tab-date" id="t-date-fla">Ipsos • Déc. 2026</p>
+        </button>
+
+        <button type="button" data-poll="bruxelles" class="poll-tab">
+          <div class="poll-tab-top">
+            <span class="poll-tab-name" id="t-reg-bxl">Bruxelles-Capitale</span>
+            <span class="poll-tab-tag">n=561</span>
+          </div>
+          <p class="poll-tab-date" id="t-date-bxl">Ipsos • Déc. 2026</p>
+        </button>
+
+        <button type="button" data-poll="custom" class="poll-tab">
+          <div class="poll-tab-top">
+            <span class="poll-tab-name" id="t-custom-name">Édition libre</span>
+            <span class="poll-tab-tag" id="t-custom-tag">Perso</span>
+          </div>
+          <p class="poll-tab-date" id="t-custom-sub">Saisie manuelle</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Sample Size & Confidence Level -->
+    <section class="card">
+      <div class="controls-row">
+        <div class="sample-area">
+          <div class="sample-label-row">
+            <label for="sample-range" id="t-sample-label">Taille de l'échantillon (n)</label>
+            <span style="font-size: 11.5px; color: var(--text-muted);" id="t-sample-hint">200 à 10 000 répondants</span>
+          </div>
+          <input type="range" id="sample-range" min="200" max="10000" step="50" value="1002">
+        </div>
+
+        <div class="sample-controls">
+          <input type="number" id="sample-input" class="num-input" min="50" max="100000" step="50" value="1002" aria-label="Sample size n">
+          <div class="level-toggles" role="group" aria-label="Confidence level">
+            <button type="button" class="level-btn" data-level="90">90 %</button>
+            <button type="button" class="level-btn active" data-level="95">95 %</button>
+            <button type="button" class="level-btn" data-level="99">99 %</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2b. Head-to-head Comparison (2 parties) -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="t-cmp-title">Comparaison directe (2 partis)</h2>
+          <p class="card-subtitle" id="t-cmp-sub">Test d'écart entre deux proportions au seuil de confiance sélectionné.</p>
+        </div>
+        <span class="status-badge" id="cmp-badge">—</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-field">
+          <label for="cmp-a" id="t-cmp-a">Parti A</label>
+          <select id="cmp-a" class="compare-select"></select>
+        </div>
+        <div class="vs-pill">VS</div>
+        <div class="compare-field">
+          <label for="cmp-b" id="t-cmp-b">Parti B</label>
+          <select id="cmp-b" class="compare-select"></select>
+        </div>
+      </div>
+
+      <div class="compare-result">
+        <div id="cmp-verdict"></div>
+        <div class="compare-metrics" id="cmp-metrics"></div>
+      </div>
+    </section>
+
+    <!-- 3. Parties Editor + SVG Forest Plot -->
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-header" style="border-bottom: 1px solid var(--surface-alt); padding-bottom: 10px; margin-bottom: 0;">
+          <h2 class="card-title" id="t-cands-title">Partis</h2>
+          <span class="status-badge" id="sum-badge">Somme : 0,0 %</span>
+        </div>
+
+        <div id="candidates-list" class="cand-list"></div>
+
+        <button type="button" class="btn-add" id="add-candidate-btn">+ Ajouter un parti</button>
+        <p class="warn-box" id="sum-warning"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="t-plot-title">Forest Plot — Intervalles de confiance</h2>
+            <p class="card-subtitle" id="t-plot-sub">Survolez une ligne pour voir les bornes exactes.</p>
+          </div>
+          <button type="button" class="btn-soft" id="copy-btn">Copier le verdict</button>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="forest-svg" role="img" aria-label="Forest Plot"></svg>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="t-th-cand">Parti</th>
+                <th class="num" id="t-th-score">Score</th>
+                <th class="num" id="t-th-me">Marge (±)</th>
+                <th class="num" id="t-th-ci">Intervalle de confiance</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. Methodology -->
+    <details class="method-box">
+      <summary id="t-method-title">Comment c'est calculé ?</summary>
+      <div class="method-body">
+        <p id="t-method-p1"></p>
+        <p id="t-method-p2" style="margin-top: 8px;"></p>
+        <p id="t-method-p3" style="margin-top: 8px;"></p>
+        <p id="t-method-p4" style="margin-top: 8px;"></p>
+      </div>
+    </details>
+
+  </main>
+
+  <footer id="t-footer">Outil interactif autonome • Données : Grand Baromètre Ipsos (12–16 déc. 2026)</footer>
+
+  <div id="forest-tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const I18N = {
+      fr: {
+        pageTitle: 'Sondages Belgique 2026 — Intervalles de Confiance',
+        appTitle: 'Sondages Belgique 2026 — Élections anticipées',
+        appSubtitle: 'Intervalles de confiance à 90 %, 95 % et 99 % • Grand Baromètre Ipsos (12–16 déc. 2026)',
+        offlineBadge: '100 % autonome',
+        sec1Title: '1. Région (Grand Baromètre Ipsos — 12–16 déc. 2026)',
+        sec1Sub: 'Choisissez une région ou passez en édition libre. Source : Ipsos (Le Soir / RTL / HLN / VTM).',
+        badgeLoaded: 'Données chargées',
+        badgeModified: 'Simulation modifiée',
+        regWal: 'Wallonie',
+        regFla: 'Flandre',
+        regBxl: 'Bruxelles-Capitale',
+        dateLabel: 'Ipsos • Déc. 2026',
+        customName: 'Édition libre',
+        customTag: 'Perso',
+        customSub: 'Saisie manuelle',
+        sampleLabel: "Taille de l'échantillon (n)",
+        sampleHint: '200 à 10 000 répondants',
+        cmpTitle: 'Comparaison directe (2 partis)',
+        cmpSub: "Test d'écart entre deux proportions au seuil de confiance sélectionné.",
+        cmpA: 'Parti A',
+        cmpB: 'Parti B',
+        cmpSame: 'Sélectionne deux partis différents.',
+        cmpSig: 'Écart significatif',
+        cmpNotSig: 'Écart non significatif',
+        candsTitle: 'Partis',
+        sumLabel: 'Somme :',
+        addCand: '+ Ajouter un parti',
+        newCandDefault: 'Nouveau parti',
+        nameless: 'Sans nom',
+        namePlaceholder: 'Nom du parti',
+        sumWarn: 'Attention : la somme des scores dépasse 100 %. Ajustez les valeurs pour conserver un sondage cohérent.',
+        plotTitle: 'Forest Plot — Intervalles de confiance',
+        plotSub: 'Survolez une ligne pour voir les bornes exactes.',
+        copyBtn: 'Copier le verdict',
+        copiedMsg: 'Résumé copié dans le presse-papiers',
+        thCand: 'Parti',
+        thScore: 'Score',
+        thMe: 'Marge (±)',
+        thCi: 'Intervalle',
+        methodTitle: "Comment c'est calculé ?",
+        methodP1: '<strong>Formule de Wald (proportion binomiale) :</strong> pour un score <code>p</code> et un échantillon <code>n</code>, la marge d\'erreur vaut <code>z × √(p(1 − p) / n)</code> avec <code>z = 1,645</code> (90 %), <code>1,960</code> (95 %) et <code>2,576</code> (99 %).',
+        methodP2: "<strong>Précaution :</strong> ces marges supposent un tirage aléatoire simple. En pratique, la méthode des quotas et les redressements des instituts peuvent légèrement modifier l'incertitude réelle.",
+        methodP3: '<strong>Test d\'écart à 2 partis :</strong> <code>z_diff = (pA − pB) / √(pA(1 − pA)/n + pB(1 − pB)/n)</code>. L\'écart est jugé significatif si <code>|z_diff| ≥ z</code>.',
+        methodP4: '<strong>Source des données :</strong> Grand Baromètre Ipsos (Le Soir, RTL, HLN, VTM) réalisé du 12 au 16 décembre 2026 après la démission du gouvernement De Wever (2 563 répondants : 1 002 en Wallonie, 1 000 en Flandre, 561 à Bruxelles-Capitale). Seuil électoral fédéral : 5 % par circonscription.',
+        footer: 'Outil interactif autonome • Données : Grand Baromètre Ipsos (12–16 déc. 2026)'
+      },
+      en: {
+        pageTitle: '2026 Belgium Polls — Confidence Intervals',
+        appTitle: '2026 Belgium Polls — Snap Elections',
+        appSubtitle: '90%, 95% and 99% confidence intervals • Ipsos Grand Barometer (Dec 12–16, 2026)',
+        offlineBadge: '100% standalone',
+        sec1Title: '1. Region (Ipsos Grand Barometer — Dec 12–16, 2026)',
+        sec1Sub: 'Pick a region or switch to free edit. Source: Ipsos (Le Soir / RTL / HLN / VTM).',
+        badgeLoaded: 'Loaded data',
+        badgeModified: 'Modified simulation',
+        regWal: 'Wallonia',
+        regFla: 'Flanders',
+        regBxl: 'Brussels-Capital',
+        dateLabel: 'Ipsos • Dec 2026',
+        customName: 'Free edit',
+        customTag: 'Custom',
+        customSub: 'Manual entry',
+        sampleLabel: 'Sample size (n)',
+        sampleHint: '200 to 10,000 respondents',
+        cmpTitle: 'Head-to-head comparison (2 parties)',
+        cmpSub: 'Difference test between two shares at the selected confidence level.',
+        cmpA: 'Party A',
+        cmpB: 'Party B',
+        cmpSame: 'Pick two different parties.',
+        cmpSig: 'Statistically significant',
+        cmpNotSig: 'Not significant',
+        candsTitle: 'Parties',
+        sumLabel: 'Sum:',
+        addCand: '+ Add party',
+        newCandDefault: 'New party',
+        nameless: 'Unnamed',
+        namePlaceholder: 'Party name',
+        sumWarn: 'Warning: party shares exceed 100%. Adjust values to keep the poll consistent.',
+        plotTitle: 'Forest Plot — Confidence Intervals',
+        plotSub: 'Hover over a row to inspect exact bounds.',
+        copyBtn: 'Copy verdict',
+        copiedMsg: 'Summary copied to clipboard',
+        thCand: 'Party',
+        thScore: 'Share',
+        thMe: 'Margin (±)',
+        thCi: 'Interval',
+        methodTitle: 'How is this calculated?',
+        methodP1: '<strong>Wald formula (binomial proportion):</strong> for a voting share <code>p</code> and sample size <code>n</code>, the margin of error is <code>z × √(p(1 − p) / n)</code> with <code>z = 1.645</code> (90%), <code>1.960</code> (95%), and <code>2.576</code> (99%).',
+        methodP2: '<strong>Caveat:</strong> these intervals assume simple random sampling. Quota sampling and post-stratification weighting may slightly affect the true margin of error.',
+        methodP3: '<strong>2-party gap test:</strong> <code>z_diff = (pA − pB) / √(pA(1 − pA)/n + pB(1 − pB)/n)</code>. Significant if <code>|z_diff| ≥ z</code>.',
+        methodP4: '<strong>Data source:</strong> Ipsos Grand Barometer (Le Soir, RTL, HLN, VTM), Dec 12–16, 2026 after the fall of the De Wever government (2,563 respondents: 1,002 in Wallonia, 1,000 in Flanders, 561 in Brussels-Capital).',
+        footer: 'Standalone interactive tool • Data: Ipsos Grand Barometer (Dec 12–16, 2026)'
+      }
+    };
+
+    const Z_MAP = { 90: 1.645, 95: 1.96, 99: 2.576 };
+
+    const POLLS = {
+      wallonie: {
+        n: 1002,
+        candidates: [
+          { id: 1, name: 'PS', pct: 28.1 },
+          { id: 2, name: 'PTB', pct: 24.5 },
+          { id: 3, name: 'MR', pct: 21.6 },
+          { id: 4, name: 'Les Engagés', pct: 14.8 },
+          { id: 5, name: 'Ecolo', pct: 7.2 }
+        ]
+      },
+      flandre: {
+        n: 1000,
+        candidates: [
+          { id: 1, name: 'Vlaams Belang', pct: 30.0 },
+          { id: 2, name: 'N-VA', pct: 22.2 },
+          { id: 3, name: 'Vooruit', pct: 16.3 },
+          { id: 4, name: 'CD&V', pct: 13.0 },
+          { id: 5, name: 'PVDA', pct: 6.9 },
+          { id: 6, name: 'Groen', pct: 6.6 },
+          { id: 7, name: 'Anders (ex-Open VLD)', pct: 3.8 }
+        ]
+      },
+      bruxelles: {
+        n: 561,
+        candidates: [
+          { id: 1, name: 'PTB-PVDA', pct: 24.0 },
+          { id: 2, name: 'MR', pct: 16.6 },
+          { id: 3, name: 'PS', pct: 16.6 },
+          { id: 4, name: 'Les Engagés', pct: 10.7 },
+          { id: 5, name: 'Ecolo', pct: 7.7 },
+          { id: 6, name: 'DéFI', pct: 5.4 }
+        ]
+      }
+    };
+
+    const state = {
+      lang: 'fr',
+      pollKey: 'wallonie',
+      n: 1002,
+      level: 95,
+      candidates: [],
+      cmpAId: null,
+      cmpBId: null,
+      nextId: 100,
+      modified: false
+    };
+
+    function tr(key) { return I18N[state.lang][key]; }
+    function loc() { return state.lang === 'fr' ? 'fr-FR' : 'en-US'; }
+    function fmtNum(v, d = 1) { return new Intl.NumberFormat(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); }
+    function fmtPct(v, d = 1) { return fmtNum(v, d) + (state.lang === 'fr' ? ' %' : '%'); }
+
+    function calcCI(pct, n, z) {
+      const p = Math.max(0, Math.min(1, pct / 100));
+      const me = z * Math.sqrt((p * (1 - p)) / n) * 100;
+      return { me, low: Math.max(0, pct - me), high: Math.min(100, pct + me) };
+    }
+
+    function syncCompareSelects() {
+      const selA = document.getElementById('cmp-a');
+      const selB = document.getElementById('cmp-b');
+      if (!state.candidates.length) return;
+
+      if (!state.candidates.some(c => c.id === state.cmpAId)) {
+        state.cmpAId = state.candidates[0].id;
+      }
+      if (!state.candidates.some(c => c.id === state.cmpBId) || state.cmpBId === state.cmpAId) {
+        const fallback = state.candidates.find(c => c.id !== state.cmpAId) || state.candidates[0];
+        state.cmpBId = fallback.id;
+      }
+
+      selA.innerHTML = '';
+      selB.innerHTML = '';
+      state.candidates.forEach(c => {
+        const label = `${c.name || tr('nameless')} (${fmtPct(c.pct, 1)})`;
+        selA.add(new Option(label, String(c.id), false, c.id === state.cmpAId));
+        selB.add(new Option(label, String(c.id), false, c.id === state.cmpBId));
+      });
+    }
+
+    function updateComparison() {
+      const badge = document.getElementById('cmp-badge');
+      const verdict = document.getElementById('cmp-verdict');
+      const metrics = document.getElementById('cmp-metrics');
+
+      const a = state.candidates.find(c => c.id === state.cmpAId);
+      const b = state.candidates.find(c => c.id === state.cmpBId);
+
+      if (!a || !b || a.id === b.id) {
+        badge.className = 'status-badge';
+        badge.textContent = '—';
+        verdict.textContent = tr('cmpSame');
+        metrics.textContent = '';
+        return;
+      }
+
+      const zCrit = Z_MAP[state.level];
+      const pA = Math.max(0, Math.min(1, a.pct / 100));
+      const pB = Math.max(0, Math.min(1, b.pct / 100));
+      const seDiff = Math.sqrt((pA * (1 - pA)) / state.n + (pB * (1 - pB)) / state.n);
+      const diffPts = (pA - pB) * 100;
+      const moeDiffPts = zCrit * seDiff * 100;
+      const zDiff = seDiff > 0 ? (pA - pB) / seDiff : 0;
+      const isSig = Math.abs(zDiff) >= zCrit;
+
+      badge.className = 'status-badge ' + (isSig ? 'sig' : 'warn');
+      badge.textContent = isSig ? tr('cmpSig') : tr('cmpNotSig');
+
+      const nameA = a.name || tr('nameless');
+      const nameB = b.name || tr('nameless');
+      const signDiff = diffPts >= 0 ? '+' : '';
+
+      verdict.innerHTML = state.lang === 'fr'
+        ? `<strong>${nameA}</strong> vs <strong>${nameB}</strong> : écart de <strong>${signDiff}${fmtPct(diffPts, 1)}</strong>`
+        : `<strong>${nameA}</strong> vs <strong>${nameB}</strong>: gap of <strong>${signDiff}${fmtPct(diffPts, 1)}</strong>`;
+
+      const lo = diffPts - moeDiffPts;
+      const hi = diffPts + moeDiffPts;
+      metrics.textContent = `IC ${state.level}% [${lo >= 0 ? '+' : ''}${fmtNum(lo, 1)} ; ${hi >= 0 ? '+' : ''}${fmtNum(hi, 1)}] • |z| = ${fmtNum(Math.abs(zDiff), 2)}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copySummary() {
+      const z = Z_MAP[state.level];
+      const header = state.lang === 'fr'
+        ? `Sondage Belgique 2026 — ${state.pollKey} (n = ${state.n}, IC ${state.level} %) :`
+        : `Belgium 2026 Poll — ${state.pollKey} (n = ${state.n}, ${state.level}% CI):`;
+      const lines = state.candidates.map(c => {
+        const ci = calcCI(c.pct, state.n, z);
+        return `- ${c.name || tr('nameless')}: ${fmtPct(c.pct, 1)} [±${fmtPct(ci.me, 1)} -> ${fmtPct(ci.low, 1)} ; ${fmtPct(ci.high, 1)}]`;
+      });
+      const text = [header, ...lines].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(tr('copiedMsg'));
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.title = tr('pageTitle');
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+
+      document.getElementById('t-app-title').textContent = tr('appTitle');
+      document.getElementById('t-app-subtitle').textContent = tr('appSubtitle');
+      document.getElementById('t-offline-badge').textContent = tr('offlineBadge');
+      document.getElementById('t-sec1-title').textContent = tr('sec1Title');
+      document.getElementById('t-sec1-sub').textContent = tr('sec1Sub');
+      document.getElementById('t-reg-wal').textContent = tr('regWal');
+      document.getElementById('t-reg-fla').textContent = tr('regFla');
+      document.getElementById('t-reg-bxl').textContent = tr('regBxl');
+      document.getElementById('t-date-wal').textContent = tr('dateLabel');
+      document.getElementById('t-date-fla').textContent = tr('dateLabel');
+      document.getElementById('t-date-bxl').textContent = tr('dateLabel');
+      document.getElementById('t-custom-name').textContent = tr('customName');
+      document.getElementById('t-custom-tag').textContent = tr('customTag');
+      document.getElementById('t-custom-sub').textContent = tr('customSub');
+      document.getElementById('t-sample-label').textContent = tr('sampleLabel');
+      document.getElementById('t-sample-hint').textContent = tr('sampleHint');
+      document.getElementById('t-cmp-title').textContent = tr('cmpTitle');
+      document.getElementById('t-cmp-sub').textContent = tr('cmpSub');
+      document.getElementById('t-cmp-a').textContent = tr('cmpA');
+      document.getElementById('t-cmp-b').textContent = tr('cmpB');
+      document.getElementById('t-cands-title').textContent = tr('candsTitle');
+      document.getElementById('add-candidate-btn').textContent = tr('addCand');
+      document.getElementById('sum-warning').textContent = tr('sumWarn');
+      document.getElementById('t-plot-title').textContent = tr('plotTitle');
+      document.getElementById('t-plot-sub').textContent = tr('plotSub');
+      document.getElementById('copy-btn').textContent = tr('copyBtn');
+      document.getElementById('t-th-cand').textContent = tr('thCand');
+      document.getElementById('t-th-score').textContent = tr('thScore');
+      document.getElementById('t-th-me').textContent = tr('thMe');
+      document.getElementById('t-th-ci').textContent = tr('thCi');
+      document.getElementById('t-method-title').textContent = tr('methodTitle');
+      document.getElementById('t-method-p1').innerHTML = tr('methodP1');
+      document.getElementById('t-method-p2').textContent = tr('methodP2');
+      document.getElementById('t-method-p3').innerHTML = tr('methodP3');
+      document.getElementById('t-method-p4').innerHTML = tr('methodP4');
+      document.getElementById('t-footer').textContent = tr('footer');
+
+      document.querySelectorAll('.cand-name-input').forEach(el => { el.placeholder = tr('namePlaceholder'); });
+      syncCompareSelects();
+      updateBadge();
+      updateVisuals();
+    }
+
+    function updateBadge() {
+      const b = document.getElementById('poll-mode-badge');
+      b.textContent = state.modified ? tr('badgeModified') : tr('badgeLoaded');
+      b.className = 'status-badge' + (state.modified ? ' warn' : '');
+      document.querySelectorAll('.poll-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.poll === state.pollKey));
+    }
+
+    function loadPoll(key) {
+      state.pollKey = key;
+      state.modified = false;
+      if (key !== 'custom') {
+        const src = POLLS[key];
+        state.n = src.n;
+        state.candidates = src.candidates.map(c => ({ id: c.id, name: c.name, pct: c.pct }));
+        state.nextId = Math.max(...state.candidates.map(c => c.id), 1) + 1;
+      } else if (state.candidates.length === 0) {
+        state.candidates = [{ id: 1, name: 'Parti A', pct: 25 }, { id: 2, name: 'Parti B', pct: 20 }];
+      }
+      state.cmpAId = state.candidates[0]?.id ?? null;
+      state.cmpBId = state.candidates[1]?.id ?? state.candidates[0]?.id ?? null;
+      document.getElementById('sample-range').value = Math.max(200, Math.min(10000, state.n));
+      document.getElementById('sample-input').value = state.n;
+      renderCandidates();
+      syncCompareSelects();
+      updateBadge();
+      updateVisuals();
+    }
+
+    function renderCandidates() {
+      const list = document.getElementById('candidates-list');
+      list.innerHTML = '';
+      state.candidates.forEach(cand => {
+        const row = document.createElement('div');
+        row.className = 'cand-row';
+
+        const nameIn = document.createElement('input');
+        nameIn.type = 'text';
+        nameIn.value = cand.name;
+        nameIn.placeholder = tr('namePlaceholder');
+        nameIn.className = 'cand-name-input';
+        nameIn.addEventListener('input', e => {
+          cand.name = e.target.value;
+          state.modified = true;
+          syncCompareSelects();
+          updateBadge();
+          updateVisuals();
+        });
+
+        const pctWrap = document.createElement('div');
+        pctWrap.className = 'pct-wrap';
+        const pctIn = document.createElement('input');
+        pctIn.type = 'number';
+        pctIn.min = '0'; pctIn.max = '100'; pctIn.step = '0.1';
+        pctIn.value = cand.pct;
+        pctIn.className = 'cand-pct-input';
+        pctIn.addEventListener('input', e => {
+          const val = parseFloat(e.target.value);
+          cand.pct = isNaN(val) ? 0 : Math.max(0, Math.min(100, val));
+          state.modified = true;
+          syncCompareSelects();
+          updateBadge();
+          updateVisuals();
+        });
+        const unit = document.createElement('span');
+        unit.className = 'pct-unit';
+        unit.textContent = '%';
+        pctWrap.append(pctIn, unit);
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-del';
+        del.textContent = '×';
+        del.disabled = state.candidates.length <= 2;
+        del.addEventListener('click', () => {
+          if (state.candidates.length <= 2) return;
+          state.candidates = state.candidates.filter(c => c.id !== cand.id);
+          state.modified = true;
+          renderCandidates();
+          syncCompareSelects();
+          updateBadge();
+          updateVisuals();
+        });
+
+        row.append(nameIn, pctWrap, del);
+        list.appendChild(row);
+      });
+    }
+
+    function updateVisuals() {
+      const sum = state.candidates.reduce((a, c) => a + c.pct, 0);
+      const sumBadge = document.getElementById('sum-badge');
+      sumBadge.textContent = tr('sumLabel') + ' ' + fmtPct(sum, 1);
+      sumBadge.className = 'status-badge' + (sum > 100.01 ? ' warn' : '');
+      document.getElementById('sum-warning').classList.toggle('show', sum > 100.01);
+
+      updateComparison();
+
+      const z = Z_MAP[state.level];
+      const svg = document.getElementById('forest-svg');
+      const tip = document.getElementById('forest-tooltip');
+      const ns = 'http://www.w3.org/2000/svg';
+
+      let maxHigh = 35;
+      state.candidates.forEach(c => {
+        const ci = calcCI(c.pct, state.n, z);
+        if (ci.high > maxHigh) maxHigh = ci.high;
+      });
+      const xMax = Math.min(100, Math.ceil((maxHigh + 4) / 5) * 5);
+
+      const W = 700, rowH = 48, padL = 175, padR = 26, padT = 16, padB = 32;
+      const pW = W - padL - padR;
+      const H = padT + state.candidates.length * rowH + padB;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = '';
+
+      const xPos = v => padL + (v / xMax) * pW;
+      const step = xMax <= 60 ? 5 : 10;
+      for (let v = 0; v <= xMax; v += step) {
+        const x = xPos(v);
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', x); line.setAttribute('x2', x);
+        line.setAttribute('y1', padT - 4); line.setAttribute('y2', H - padB);
+        line.setAttribute('stroke', v === 0 ? '#cbd5e1' : '#e2e8f0');
+        if (v !== 0) line.setAttribute('stroke-dasharray', '3,3');
+        svg.appendChild(line);
+
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', x); txt.setAttribute('y', H - padB + 18);
+        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#64748b');
+        txt.setAttribute('font-size', '11');
+        txt.textContent = v + (state.lang === 'fr' ? ' %' : '%');
+        svg.appendChild(txt);
+      }
+
+      const tbody = document.getElementById('summary-tbody');
+      tbody.innerHTML = '';
+
+      state.candidates.forEach((cand, idx) => {
+        const cy = padT + idx * rowH + rowH / 2;
+        const ci = calcCI(cand.pct, state.n, z);
+        const label = cand.name || tr('nameless');
+
+        const g = document.createElementNS(ns, 'g');
+        g.style.cursor = 'pointer';
+
+        const nameEl = document.createElementNS(ns, 'text');
+        nameEl.setAttribute('x', padL - 12); nameEl.setAttribute('y', cy - 2);
+        nameEl.setAttribute('text-anchor', 'end'); nameEl.setAttribute('fill', '#0f172a');
+        nameEl.setAttribute('font-size', '12'); nameEl.setAttribute('font-weight', '600');
+        nameEl.textContent = label.length > 23 ? label.slice(0, 22) + '…' : label;
+        g.appendChild(nameEl);
+
+        const scEl = document.createElementNS(ns, 'text');
+        scEl.setAttribute('x', padL - 12); scEl.setAttribute('y', cy + 13);
+        scEl.setAttribute('text-anchor', 'end'); scEl.setAttribute('fill', '#64748b');
+        scEl.setAttribute('font-size', '11');
+        scEl.textContent = fmtPct(cand.pct, 1);
+        g.appendChild(scEl);
+
+        const x1 = xPos(ci.low), x2 = xPos(ci.high);
+        const bar = document.createElementNS(ns, 'rect');
+        bar.setAttribute('x', x1); bar.setAttribute('y', cy - 4);
+        bar.setAttribute('width', Math.max(2, x2 - x1)); bar.setAttribute('height', 8);
+        bar.setAttribute('rx', '4'); bar.setAttribute('fill', '#4f46e5');
+        g.appendChild(bar);
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', xPos(cand.pct)); dot.setAttribute('cy', cy);
+        dot.setAttribute('r', '5'); dot.setAttribute('fill', '#fff');
+        dot.setAttribute('stroke', '#1e1b4b'); dot.setAttribute('stroke-width', '2.5');
+        g.appendChild(dot);
+
+        g.addEventListener('mouseenter', () => {
+          tip.innerHTML = `<strong>${label}</strong><br>${fmtPct(cand.pct, 1)} ± ${fmtPct(ci.me, 1)}<br>[${fmtPct(ci.low, 1)} ; ${fmtPct(ci.high, 1)}]`;
+          tip.style.opacity = '1';
+        });
+        g.addEventListener('mousemove', e => {
+          tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 12) + 'px';
+          tip.style.top = Math.min(window.innerHeight - 90, e.clientY + 12) + 'px';
+        });
+        g.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+
+        svg.appendChild(g);
+
+        const row = document.createElement('tr');
+        row.innerHTML =
+          `<td style="font-weight:600;color:#0f172a;">${label}</td>` +
+          `<td class="num" style="font-weight:700;">${fmtPct(cand.pct, 1)}</td>` +
+          `<td class="num mono">±${fmtPct(ci.me, 1)}</td>` +
+          `<td class="num mono">[${fmtPct(ci.low, 1)} ; ${fmtPct(ci.high, 1)}]</td>`;
+        tbody.appendChild(row);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
+      document.querySelectorAll('.poll-tab').forEach(b => b.addEventListener('click', () => loadPoll(b.dataset.poll)));
+      document.querySelectorAll('.level-btn').forEach(b => b.addEventListener('click', () => {
+        state.level = parseInt(b.dataset.level, 10);
+        document.querySelectorAll('.level-btn').forEach(x => x.classList.toggle('active', x === b));
+        updateVisuals();
+      }));
+
+      document.getElementById('cmp-a').addEventListener('change', e => {
+        state.cmpAId = parseInt(e.target.value, 10);
+        updateComparison();
+      });
+      document.getElementById('cmp-b').addEventListener('change', e => {
+        state.cmpBId = parseInt(e.target.value, 10);
+        updateComparison();
+      });
+
+      const sr = document.getElementById('sample-range');
+      const si = document.getElementById('sample-input');
+      sr.addEventListener('input', e => {
+        state.n = Math.max(50, parseInt(e.target.value, 10) || 1000);
+        si.value = state.n;
+        state.modified = true; updateBadge(); updateVisuals();
+      });
+      si.addEventListener('input', e => {
+        const v = parseInt(e.target.value, 10);
+        if (!isNaN(v) && v >= 50) {
+          state.n = Math.min(100000, v);
+          sr.value = Math.max(200, Math.min(10000, state.n));
+          state.modified = true; updateBadge(); updateVisuals();
+        }
+      });
+
+      document.getElementById('add-candidate-btn').addEventListener('click', () => {
+        state.candidates.push({ id: state.nextId++, name: tr('newCandDefault'), pct: 5 });
+        state.modified = true;
+        renderCandidates(); syncCompareSelects(); updateBadge(); updateVisuals();
+      });
+      document.getElementById('copy-btn').addEventListener('click', copySummary);
+
+      loadPoll('wallonie');
+      applyLanguage('fr');
+    });
+  </script>
+</body>
+</html>
